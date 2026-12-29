@@ -27,7 +27,7 @@ export function navigation({ height, isEmei, walk, obstacles = [], walkwayHeight
     if (!isEmei && x * x + z * z < 2430 ** 2) y = Math.max(0, y);
     if (
       isEmei
-        ? Math.abs(x) < 200 && Math.abs(z) < 360
+        ? Math.abs(x) < 400 && Math.abs(z) < 1050
         : (Math.abs(x - 800) < 250 && Math.abs(z + 2200) < 180) ||
           (x > -540 && x < 10 && z < -3010 && z > -3730)
     ) {
@@ -49,7 +49,14 @@ export function navigation({ height, isEmei, walk, obstacles = [], walkwayHeight
     for (let i = 0; i <= count; i++) {
       const t = i / count;
       sample.lerpVectors(from, to, t);
-      const gateway = Math.abs(sample.z - 178) < 3.5 && Math.abs(sample.x) < 9 ? -11.3 : -Infinity;
+      const gateway =
+        Math.abs(sample.z - 178) < 3.5 && Math.abs(sample.x) < 9
+          ? -11.3
+          : Math.abs(sample.z - 991) < 3.1 && Math.abs(sample.x + 68) < 6
+            ? -528
+            : Math.abs(sample.z - 639) < 3.1 && Math.abs(sample.x + 206) < 6
+              ? -210
+              : -Infinity;
       y[i] = Math.max(
         gateway,
         sample.y + Math.sin(t * Math.PI) * Math.min(isEmei ? 245 : 940, distance * 0.22),

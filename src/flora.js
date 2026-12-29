@@ -1,3 +1,4 @@
+import { nearestPath, onCourt, trailStation } from './mountainPath.js';
 import * as T from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { levelAt } from './terrain.js';
@@ -129,7 +130,9 @@ export function addFlora(scene, height, emei) {
   };
   const mask = (x, z) =>
     emei
-      ? (x > -67 && x < 49 && z > -97 && z < 47) ||
+      ? (z > 305 && (onCourt(x, z, 7) || nearestPath(x, z, 9))) ||
+        (x > -96 && x < -51 && z > -86 && z < 41) ||
+        (x > -67 && x < 49 && z > -133 && z < 47) ||
         (Math.abs(x) < 15 && z > 35 && z < 209) ||
         (z >= 205 && z < 333 && Math.abs(x + 14 * smooth(214, 264, z) - 28 * smooth(264, 321, z)) < 14)
       : (x > 710 && x < 889 && z > -2245 && z < -2170) ||
@@ -200,6 +203,47 @@ export function addFlora(scene, height, emei) {
         scale * 0.81,
         c,
       );
+  }
+  // Close fir belt. Keep roots on the same triangles as the flight camera.
+  if (emei)
+    for (let i = 0; i < 4200; i++) {
+      const z = 316 + random() * 684,
+        p = trailStation(z);
+      const x = p.x + (i % 2 ? -1 : 1) * (8.5 + random() ** 0.75 * 116);
+      if (mask(x, z)) continue;
+      const h = levelAt(x, z, height, true),
+        slope = Math.abs(height(x + 2, z) - height(x - 2, z));
+      if (slope > 11) continue;
+      const size = (5.1 + 10.7 * random()) * (z < 470 ? 0.85 : 1);
+      const tint = new T.Color().setHSL(
+        0.216 + 0.084 * random(),
+        0.244 + 0.19 * random(),
+        0.229 + 0.19 * random(),
+        T.SRGBColorSpace,
+      );
+      add(0, x, h - 1.24, z, size * 0.91, size, size * 0.87, tint);
+    }
+  if (emei) {
+    // Continuous evergreen canopy behind the two forest courtyards.
+    for (const [cx, cz] of [
+      [-202, 620],
+      [-56, 966],
+    ]) {
+      for (let i = 0; i < 2350; i++) {
+        const x = cx + random() * 224 - 112,
+          z = cz + random() * 192 - 116;
+        if (mask(x, z)) continue;
+        const y = levelAt(x, z, height, true),
+          size = 6.7 + random() * 12.6;
+        const tint = new T.Color().setHSL(
+          0.206 + 0.072 * random(),
+          0.246 + 0.25 * random(),
+          0.213 + 0.226 * random(),
+          T.SRGBColorSpace,
+        );
+        add(i % 9 === 0 ? 1 : 0, x, y - size * 0.162, z, size * 0.86, size, size * 0.86, tint);
+      }
+    }
   }
   for (const [key, { type, items }] of piles) {
     const mesh = new T.InstancedMesh(shapes[type], materials[type], items.length);

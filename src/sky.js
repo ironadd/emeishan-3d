@@ -244,7 +244,14 @@ const volumeShader =
       a = b;
       vec3 q = origin + rd * (dist / layer.y);
       float rho = density(q, true);
-      #ifndef CLOUD_SEA
+      #ifdef CLOUD_SEA
+        // Cut a sheltered notch for the full downhill route to Jieyin Hall.
+        vec2 ground = cameraPosition.xz + dist * rd.xz;
+        float gap = (1. - smoothstep(320., 980., abs(ground.x + 150.)))
+                  * smoothstep(220., 495., ground.y)
+                  * (1. - smoothstep(1190., 1910., ground.y));
+        rho *= 1. - gap;
+      #else
         // Keep the lake and its rim visible even from a high aerial camera.
         float centre = length(cameraPosition.xz + dist * rd.xz);
         rho *= smoothstep(5050., 7800., centre);

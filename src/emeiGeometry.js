@@ -215,7 +215,15 @@ export function finishes(random) {
     tiles = surfaceTexture('glaze', random);
   const stone = surfaceTexture('paving', random);
   const mat = (name, color, metalness, roughness, map = null, bumpScale = 0.02) =>
-    new THREE.MeshStandardMaterial({ name, color, metalness, roughness, map, bumpMap: map, bumpScale });
+    new THREE.MeshStandardMaterial({
+      name,
+      color,
+      metalness,
+      roughness,
+      map,
+      bumpMap: map,
+      bumpScale,
+    });
   const gold = mat('金箔', 0xffc656, 0.74, 0.325, grain, 0.009);
   const bright = mat('金线', 0xffdc86, 0.74, 0.273);
   const shaded = mat('赤金', 0xc78021, 0.69, 0.37);
@@ -240,7 +248,14 @@ export function finishes(random) {
       canvas.width = 224 * text.length + 64;
       canvas.height = 256;
       const ctx = canvas.getContext('2d');
-      ctx.fillStyle = '#24180f';
+      ctx.fillStyle =
+        text === '行奉善衆作莫惡諸'
+          ? '#862a25'
+          : text === '院禪雲臥'
+            ? '#ffc852'
+            : text === '向迴皆普'
+              ? '#102d56'
+              : '#24180f';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
       ctx.strokeStyle = '#deb064';
       ctx.lineWidth = 6;
@@ -248,7 +263,7 @@ export function finishes(random) {
       ctx.font = 'bold 184px STKaiti,KaiTi,"Noto Serif SC",serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillStyle = '#ffdc79';
+      ctx.fillStyle = text === '院禪雲臥' ? '#16325e' : '#ffdc79';
       Array.from(text).forEach((char, i) => ctx.fillText(char, 144 + i * 224, 140));
       const map = new THREE.CanvasTexture(canvas);
       map.colorSpace = THREE.SRGBColorSpace;

@@ -1,3 +1,4 @@
+import { extendMountain } from './highTemples.js';
 // Huazang Shijie gateway and the approach to the processional avenue.
 // The site article shows three openings, stone piers and tiered grey eaves.
 import * as T from 'three';
@@ -306,5 +307,5 @@ export function buildLandmarks(args) {
     v.huazang,
     v.terrace,
   ];
-  return site;
+  return extendMountain(site, args, W, m, rng);
 }

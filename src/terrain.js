@@ -10,6 +10,8 @@ function level(i, j, emei) {
     d = Math.max(Math.abs(x), Math.abs(z));
   if (emei) {
     if (d < tile) return 1;
+    if (x < 0 && x > -384 && z > 384 && z < 1152) return 2;
+    if (x > 0 && x < 384 && z > 384 && z < 768) return 4;
     if (d < 1100) return 8;
   } else {
     if (x > -768 && x < 0 && z < -1920 && z > -3840) return 2;

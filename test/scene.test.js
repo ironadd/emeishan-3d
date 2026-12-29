@@ -4,7 +4,8 @@ import { readFileSync } from 'node:fs';
 import * as T from 'three';
 import { createHeight, seedRandom } from '../src/height.js';
 import { buildLandmarks } from '../src/approach.js';
-import { buildTerrain } from '../src/terrain.js';
+import { buildTerrain, levelAt } from '../src/terrain.js';
+import { waypoints, sideStep } from '../src/itinerary.js';
 import { navigation } from '../src/navigation.js';
 
 const read = (path) => readFileSync(new URL('../' + path, import.meta.url));
@@ -31,7 +32,7 @@ test('Terrain dimensions, vertical datum and truncated file handling', () => {
 });
 
 test('Each of the stops has a distinct view and can be reached from all other stops', () => {
-  assert.equal(new Set(site.views.map((v) => v.id)).size, 8);
+  assert.equal(new Set(site.views.map((v) => v.id)).size, 12);
   const p = new T.Vector3(),
     prev = p.clone();
   let maxStep = 0;
@@ -64,20 +65,22 @@ test('Each of the stops has a distinct view and can be reached from all other st
         assert.ok(p.distanceTo(to) < 0.001);
       }
   }
-  console.info('112 routes, peak relative step', maxStep.toFixed(5));
+  console.info('264 routes, peak relative step', maxStep.toFixed(5));
   assert.ok(maxStep < 0.05);
 });
 
 test('Walking route clears the ground and all known obstacles at 5 cm intervals', () => {
-  assert.equal(site.trails.length, 2);
+  assert.equal(site.trails.length, 4);
   for (const trail of site.trails) {
     const nav = navigation({ ...site, walk: trail.walk, height, isEmei });
     let minimum = Infinity;
     assert.ok(nav.length > 100);
     for (let n = 0; n <= Math.ceil(nav.length * 20); n++) {
-      const { x, y, z } = nav.footing(n / 20);
-      minimum = Math.min(minimum, y + 1.68 - nav.clearance(x, z));
-      assert.ok(y + 1.68 > height(x, z) + 0.68, 'eye below ground');
+      for (const lateral of [-0.68, 0, 0.68]) {
+        const { x, y, z } = sideStep(nav, n / 20, lateral, nav.footing(n / 20));
+        minimum = Math.min(minimum, y + 1.68 - nav.clearance(x, z));
+        assert.ok(y + 1.68 > height(x, z) + 0.68, 'eye below ground');
+      }
     }
     console.info('Walk', nav.length.toFixed(2), 'm. Margin', minimum.toFixed(3), 'm');
     assert.ok(minimum >= -0.001);
@@ -116,7 +119,7 @@ test('All mesh attributes and triangle indices are valid', () => {
 });
 
 // A separate surface test catches low branches and overhangs outside the
-// conservative boxes used to steer the orbit camera. Test the centre line.
+// conservative boxes used to steer the orbit camera. Test head and torso at three lateral offsets.
 test('Eye clearance against the landmark triangles along each trail', () => {
   scene.updateMatrixWorld(true);
   const cells = new Map(),
@@ -127,11 +130,22 @@ test('Eye clearance against the landmark triangles along each trail', () => {
   for (const { walk } of site.trails || [site]) {
     const n = navigation({ ...site, walk, height });
     for (let k = 0; k <= Math.ceil(n.length * 5); k++) {
-      const p = n.footing(k / 5);
-      p.y += 1.68;
-      const code = key(Math.floor(p.x / 2), Math.floor(p.z / 2));
-      if (!cells.has(code)) cells.set(code, []);
-      cells.get(code).push(p);
+      for (const lateral of [-0.75, 0, 0.75]) {
+        const p = n.footing(k / 5);
+        const dir = n.footing(k / 5 + 0.3).sub(n.footing(k / 5 - 0.3));
+        dir.y = 0;
+        dir.normalize();
+        p.x += dir.z * lateral;
+        p.z -= dir.x * lateral;
+        p.y += 1.68;
+        if (p.z > 319) {
+          const ground = levelAt(p.x, p.z, height, true);
+          assert.ok(p.y - 1.68 > ground + 0.08, 'terrain intrudes at ' + p.toArray().join(','));
+        }
+        const code = key(Math.floor(p.x / 2), Math.floor(p.z / 2));
+        if (!cells.has(code)) cells.set(code, []);
+        cells.get(code).push(p, p.clone().add(new T.Vector3(0, -0.78, 0)));
+      }
     }
   }
   const hits = new Set(),
@@ -178,4 +192,22 @@ test('Eye clearance against the landmark triangles along each trail', () => {
     }
   });
   assert.equal(hits.size, 0, 'Mesh near eye ' + [...hits].join(' / '));
+});
+
+test('The route guide stops project to distinct points and allow lateral movement', () => {
+  for (const trail of site.trails) {
+    const path = navigation({ ...site, walk: trail.walk, height, isEmei });
+    const stops = waypoints(trail);
+    assert.equal(stops.length, trail.stops.length);
+    let last = -1;
+    for (const { name, t } of stops) {
+      assert.ok(t > last, name + ' is not in route order');
+      last = t;
+      const d = t * path.length;
+      for (const side of [-0.68, 0, 0.68]) {
+        const p = sideStep(path, d, side, path.footing(d));
+        assert.ok(p.y + 1.68 > path.clearance(p.x, p.z), name + ' reaches an obstacle');
+      }
+    }
+  }
 });

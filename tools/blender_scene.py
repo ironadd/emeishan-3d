@@ -52,6 +52,10 @@ def load_model(path):
     if len(cameras) < 6:
         raise ValueError("Expected at least six preset cameras in the mountain GLB")
     emei = any(c.name == "金顶" for c in cameras)
+    if emei:
+        required = {"金顶", "接引殿", "七里坡", "太子坪", "卧云庵", "摄身崖"}
+        if not required.issubset({c.name for c in cameras}):
+            raise ValueError("Missing a camera along the mountain pilgrimage")
     main = "金顶" if emei else "天池全景"
     scene.camera = next(c for c in cameras if c.name == main)
     scene.name = "峨眉山 · 金顶" if emei else "长白山 · 天池"
@@ -143,7 +147,11 @@ def cloud_sea(scene):
     phi = np.linspace(0, 2*np.pi, 641)[:-1]
     r = np.geomspace(36, 18000, 265)[:, None]
     x, y = np.cos(phi)*r, np.sin(phi)*r
-    z = np.full_like(x, -194.)
+    # Leave a clear notch over the descending Jieyin approach. Blender's
+    # negative Y is south. Fade out at either side of the forested valley.
+    flank = np.clip((np.abs(x+150) - 360)/720, 0, 1)
+    gap = 1 - flank*flank*(3 - 2*flank)
+    z = -194. - np.interp(-y, [280, 410, 580, 920, 1230], [0, 91, 260, 534, 597]) * gap
     rng = np.random.default_rng(3077)
     for size, height in [(860, 73), (370, 43), (140, 34), (62, 18), (24, 8), (10, 4)]:
         field = rng.uniform(-1, 1, (256, 256))
@@ -243,7 +251,7 @@ def daylight(scene, emei):
     output = node(tree, "ShaderNodeOutputWorld", 360, 0)
     sky = node(tree, "ShaderNodeTexSky", -380, 0, "高山大气")
     env = node(tree, "ShaderNodeBackground", 0, 0)
-    altitude = math.radians(11 if emei else 28)
+    altitude = math.radians(15 if emei else 28)
     azimuth = math.radians(115 if emei else 106)
     sky.sky_type = 'MULTIPLE_SCATTERING'
     sky.altitude = 3077 if emei else 2189
@@ -251,7 +259,7 @@ def daylight(scene, emei):
     sky.sun_elevation = altitude
     sky.sun_rotation = azimuth
     sky.aerosol_density = 1.3 if emei else .87
-    env.inputs["Strength"].default_value = .235 if emei else .135
+    env.inputs["Strength"].default_value = .445 if emei else .135
     tree.links.new(sky.outputs[0], env.inputs[0])
     tree.links.new(env.outputs[0], output.inputs[0])
     if emei:

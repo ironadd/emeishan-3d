@@ -135,7 +135,10 @@ function expand(mesh) {
       // The GLB keeps the nearest stands of the summit forest.
       mesh.getMatrixAt(i, transform);
       const d = Math.hypot(transform.elements[12], transform.elements[14]);
-      if (!material.map || d > 400 || i % 2) continue;
+      const tx = transform.elements[12],
+        tz = transform.elements[14];
+      const onTrail = tx > -480 && tx < 199 && tz > 216 && tz < 1016;
+      if (!material.map || (!onTrail && (d > 400 || i % 2))) continue;
     }
     ids.push(i);
   }
@@ -176,12 +179,72 @@ function expand(mesh) {
     g.setAttribute('color', new T.BufferAttribute(rgba, 4, true));
     if (u) g.setAttribute('uv', new T.BufferAttribute(u, 2));
     g.setIndex(new T.BufferAttribute(index, 1));
+    if (mesh.userData.flora && isEmei) {
+      // The GLB and runtime have different LODs. Replant the exact tree
+      // centre on a real emitted triangle, including transition fans.
+      for (let i = 0; i < size; i++) {
+        mesh.getMatrixAt(ids[start + i], transform);
+        const e = transform.elements,
+          x = e[12],
+          y = e[13],
+          z = e[14];
+        const key = treeKey(x, z);
+        if (!roots.has(key)) roots.set(key, []);
+        roots.get(key).push({
+          x,
+          y,
+          z,
+          first: i * count,
+          count,
+          inset: Math.abs(e[5]) * 0.162,
+          pos: g.attributes.position,
+        });
+      }
+    }
     object.add(new T.Mesh(g, material));
   }
   mesh.parent.add(object);
 }
 
-const tile = 64;
+// The outer DEM has 16 m edge sampling. Use a one-cell collar of that
+// resolution so that the detailed approach never creates a T-junction.
+const tile = isEmei ? 16 : 64;
+const roots = new Map();
+const treeKey = (x, z) => Math.floor(x / tile) + ':' + Math.floor(z / tile);
+let treeCount = 0;
+function plantTile(x, z, p, idx, start) {
+  const key = treeKey(x, z),
+    list = roots.get(key);
+  if (!list) return;
+  for (const tree of list) {
+    let planted = false;
+    for (let j = start; j < idx.length; j += 3) {
+      const a = 3 * idx[j],
+        b = 3 * idx[j + 1],
+        c = 3 * idx[j + 2];
+      const dx = tree.x - p[a],
+        dz = tree.z - p[a + 2];
+      const bx = p[b] - p[a],
+        bz = p[b + 2] - p[a + 2],
+        cx = p[c] - p[a],
+        cz = p[c + 2] - p[a + 2];
+      const det = bx * cz - cx * bz;
+      if (!det) continue;
+      const u = (dx * cz - cx * dz) / det,
+        v = (bx * dz - dx * bz) / det;
+      if (u < -0.000001 || v < -0.000001 || u + v > 1.000001) continue;
+      const floor = p[a + 1] + u * (p[b + 1] - p[a + 1]) + v * (p[c + 1] - p[a + 1]);
+      const shift = floor - tree.y - tree.inset;
+      for (let k = tree.first; k < tree.first + tree.count; k++)
+        tree.pos.setY(k, tree.pos.getY(k) + shift);
+      planted = true;
+      treeCount++;
+      break;
+    }
+    if (!planted) throw Error('Tree outside terrain triangles at ' + tree.x + ',' + tree.z);
+  }
+  roots.delete(key);
+}
 const riverTiles = new Set();
 function water(mesh) {
   const { geometry, material, userData } = mesh;
@@ -263,7 +326,10 @@ function spacing(i, j) {
     z = (j + 0.5) * tile;
   const radius = Math.max(Math.abs(x), Math.abs(z));
   if (isEmei) {
+    if (radius > 1008) return 16;
     if (Math.abs(x) < 64 && z > -128 && z < 350) return 1;
+    if (x > -320 && x < 64 && z > 256 && z < 1024) return 2;
+    if (x > -416 && x < 144 && z > 224 && z < 1024) return 4;
     return radius < 192 ? 2 : radius < 384 ? 4 : radius < 640 ? 8 : 16;
   }
   if (x > 700 && x < 890 && z < -2170 && z > -2250) return 2;
@@ -375,6 +441,7 @@ async function terrain() {
   for (let j = -limit; j < limit; j++)
     for (let i = -limit; i < limit; i++) {
       if (ids.size > 60000) flush();
+      const first = index.length;
       const s = spacing(i, j),
         x0 = tile * i,
         z0 = tile * j;
@@ -405,8 +472,11 @@ async function terrain() {
             rim.forEach((v, k) => index.push(centre, v, rim[(k + 1) % rim.length]));
           }
         }
+      plantTile(x0, z0, p, index, first);
     }
   flush();
+  if (roots.size > 0) throw Error('Unmatched terrain tiles under trees: ' + roots.size);
+  console.log('Tree centres seated on terrain triangles:', treeCount);
 }
 
 function finish(source) {

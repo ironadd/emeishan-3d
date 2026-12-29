@@ -12,7 +12,7 @@ function walkwayHeight(x, z) {
   if (abs(x) <= 13 && z > -39 && z <= -31.8) {
     return 0.15 * (16 - floor((z + 39) / 0.45 + 1e-7));
   }
-  if (x >= -60 && x <= 42 && z >= -88 && z <= 36) return 0;
+  if (x >= -60 && x <= 42 && z >= -123 && z <= 36) return 0;
   if (x > 42 && x <= 47 && balconies.some((c) => abs(z - c) <= 9 - (x - 42))) return 0;
   if (abs(x) <= 11 && z >= 36 && z <= 144) {
     const d = z - 36,
@@ -97,7 +97,7 @@ function plaza(g, m, railing, height) {
     box(m.base, x, y - thickness / 2 - 0.02, z, w, thickness, d);
     sheet(m.paving, 1, 1, (u, v) => [x + w * (u - 0.5), y, z + d * (0.5 - v)], w / 8, d / 8);
   }
-  paving(-9, 0, -26, 102, 124, 2);
+  paving(-9, 0, -43.5, 102, 159, 2);
   // Narrow contrasting stone bands and concentric courses around the shrine.
   for (const s of sides) {
     for (const offset of [7.65, 8.3]) {
@@ -139,14 +139,14 @@ function plaza(g, m, railing, height) {
     railing([s * 23.73, 2.4, -39.3], [s * 23.73, 2.4, -81.72], 'stone', 2.85, true);
   }
   railing([-23.73, 2.4, -81.72], [23.73, 2.4, -81.72]);
-  railing([-59.6, 0, -87.6], [41.7, 0, -87.6], 'stone', 3.26, true);
-  railing([-59.6, 0, 35.6], [-59.6, 0, -87.6], 'stone', 3.26, true);
+  railing([-59.6, 0, -122.6], [41.7, 0, -122.6], 'stone', 3.26, true);
+  railing([-59.6, 0, 35.6], [-59.6, 0, -122.6], 'stone', 3.26, true);
   railing([-59.6, 0, 35.6], [-10.88, 0, 35.6], 'stone', 3.26);
   railing([10.88, 0, 35.6], [41.7, 0, 35.6], 'stone', 3.26);
   flush('金顶广场');
   // Cantilevered overlooks have a tapered deck, retaining piers down to the
   // terrain and railings following the outer edge, with no railing at entry.
-  const edge = [[41.7, 0, -87.6]];
+  const edge = [[41.7, 0, -122.6]];
   for (const c of balconies) {
     sheet(m.paving, 1, 1, (u, v) => [42 + 5 * u, 0, c + (9 - 5 * u) * (1 - 2 * v)], 0.625, 1.63);
     sheet(m.slate, 1, 1, (u, v) => [42 + 5 * u, -0.71, c + (9 - 5 * u) * (2 * v - 1)]);

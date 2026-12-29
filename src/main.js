@@ -56,7 +56,8 @@ function lighting(scene, renderer, skyColor, sunDir) {
   let last = '';
   return (mode, camera) => {
     const water = camera.position.z < -2770 && camera.position.y < 170;
-    const key = mode + (water ? 'river' : 'peak');
+    const section = isEmei && camera.position.z > 240 ? Math.round(camera.position.z / 86) : 0;
+    const key = mode + (water ? 'river' : 'peak') + section;
     if (last === key) return;
     last = key;
     const day = mode === 'day',
@@ -69,7 +70,8 @@ function lighting(scene, renderer, skyColor, sunDir) {
         ? [-0.95, 0.14, 0.26]
         : [0.98, 0.101, 0.15];
     sunDir.set(x, y, z).normalize();
-    if (isEmei) sun.target.position.set(0, 12, 69);
+    if (isEmei && section) sun.target.position.copy(camera.position);
+    else if (isEmei) sun.target.position.set(0, 12, 69);
     else if (water) sun.target.position.set(-440, -46, -3130);
     else sun.target.position.set(775, 425, -2206);
     sun.position.copy(sun.target.position).addScaledVector(sunDir, 1280);

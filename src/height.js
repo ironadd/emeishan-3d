@@ -1,3 +1,4 @@
+import { trailBase } from './mountainPath.js';
 export const extent = 18432;
 export const clamp = (x, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, x));
 export function smooth(a, b, x) {
@@ -53,7 +54,7 @@ export function createHeight(buffer) {
     const micro = close ? noise(x * 0.156, z * 0.165) * 0.9 + noise(x * 0.41, z * 0.42) * 0.32 : 0;
     const detail = noise(x * 0.032, z * 0.034) * 4.6 + noise(x * 0.065, z * 0.069) * 1.9 + micro;
     h += detail;
-    const outside = Math.hypot(Math.max(-60 - x, x - 42, 0), Math.max(-88 - z, z - 36, 0));
+    const outside = Math.hypot(Math.max(-60 - x, x - 42, 0), Math.max(-123 - z, z - 36, 0));
     const apron = Math.max(0, z - 36);
     const pathDist = Math.hypot(Math.max(0, Math.abs(x) - 11), Math.max(0, apron - 108));
     const cliff = Math.min(x - 42, 27) * 4.5;
@@ -77,6 +78,21 @@ export function createHeight(buffer) {
       const u = Math.max(0, Math.abs(x - bend) - w);
       h += (y - 0.22 - h) * (1 - smooth(0, 54, u)) * (1 - smooth(320, 390, z));
     }
+    // The northeast cliff has a stepped, fractured rim instead of a sheer box.
+    if (x > 41 && x < 130 && z > -113 && z < 79) {
+      const q = x - 41;
+      const w =
+        smooth(41.2, 47.4, x) *
+        (1 - smooth(77, 130, x)) *
+        smooth(-113, -84, z) *
+        (1 - smooth(38, 79, z));
+      h +=
+        w *
+        (4.7 * noise(x * 0.061, z * 0.071) +
+          2.1 * noise(x * 0.32, z * 0.11) -
+          3.1 * Math.abs(Math.sin(0.79 * q + 0.27 * z)));
+    }
+    if (z >= 204) h = trailBase(x, z, h, detail);
     return h;
   }
   return { height, raw };
