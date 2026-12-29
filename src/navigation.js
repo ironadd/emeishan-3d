@@ -27,8 +27,9 @@ export function navigation({ height, isEmei, walk, obstacles = [], walkwayHeight
     if (!isEmei && x * x + z * z < 2430 ** 2) y = Math.max(0, y);
     if (
       isEmei
-        ? Math.abs(x) < 200 && Math.abs(z) < 260
-        : Math.abs(x - 800) < 250 && Math.abs(z + 2200) < 180
+        ? Math.abs(x) < 200 && Math.abs(z) < 360
+        : (Math.abs(x - 800) < 250 && Math.abs(z + 2200) < 180) ||
+          (x > -540 && x < 10 && z < -3010 && z > -3730)
     ) {
       for (const [x0, z0, x1, z1, top] of obstacles) {
         if (x > x0 - 0.42 && x < x1 + 0.42 && z > z0 - 0.42 && z < z1 + 0.42) y = Math.max(y, top);
@@ -48,10 +49,38 @@ export function navigation({ height, isEmei, walk, obstacles = [], walkwayHeight
     for (let i = 0; i <= count; i++) {
       const t = i / count;
       sample.lerpVectors(from, to, t);
+      const gateway = Math.abs(sample.z - 178) < 3.5 && Math.abs(sample.x) < 9 ? -11.3 : -Infinity;
       y[i] = Math.max(
+        gateway,
         sample.y + Math.sin(t * Math.PI) * Math.min(isEmei ? 245 : 940, distance * 0.22),
         clearance(sample.x, sample.z) + Math.sin(t * Math.PI) * (isEmei ? 3 : 35),
       );
+    }
+    // Sweep the entire camera segment against roofs and parapets. A diagonal
+    // trajectory can just graze a corner between consecutive height samples.
+    for (const [x0, z0, x1, z1, top] of obstacles) {
+      let lo = 0,
+        hi = 1;
+      for (const [v, d, a, b] of [
+        [from.x, to.x - from.x, x0 - 0.45, x1 + 0.45],
+        [from.z, to.z - from.z, z0 - 0.45, z1 + 0.45],
+      ]) {
+        if (Math.abs(d) < 1e-9) {
+          if (v < a || v > b) hi = -1;
+          continue;
+        }
+        const start = (a - v) / d,
+          end = (b - v) / d;
+        lo = Math.max(lo, Math.min(start, end));
+        hi = Math.min(hi, Math.max(start, end));
+      }
+      if (lo <= hi)
+        for (
+          let j = Math.max(1, Math.floor(lo * count));
+          j <= Math.min(count - 1, Math.ceil(hi * count));
+          j++
+        )
+          y[j] = Math.max(y[j], top + 2.7);
     }
     // Spread climbs and descents over a longer interval before smoothing.
     const slope = Math.max((distance / count) * 0.75, 0.24);

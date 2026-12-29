@@ -49,8 +49,8 @@ def load_model(path):
     if notice:
         bpy.data.texts.new("LICENSE & DATA").write(notice)
     cameras = [obj for obj in scene.objects if obj.type == 'CAMERA']
-    if len(cameras) != 6:
-        raise ValueError("Expected six preset cameras in the mountain GLB")
+    if len(cameras) < 6:
+        raise ValueError("Expected at least six preset cameras in the mountain GLB")
     emei = any(c.name == "金顶" for c in cameras)
     main = "金顶" if emei else "天池全景"
     scene.camera = next(c for c in cameras if c.name == main)

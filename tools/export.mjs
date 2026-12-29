@@ -7,7 +7,7 @@ import * as T from 'three';
 import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
 import { createCanvas, ImageData, loadImage } from '@napi-rs/canvas';
 import { createHeight, seedRandom, noise, smooth, clamp } from '../src/height.js';
-import { buildLandmarks } from '../src/landmarks.js';
+import { buildLandmarks } from '../src/approach.js';
 import { addFlora } from '../src/flora.js';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -263,7 +263,7 @@ function spacing(i, j) {
     z = (j + 0.5) * tile;
   const radius = Math.max(Math.abs(x), Math.abs(z));
   if (isEmei) {
-    if (Math.abs(x) < 64 && z > -128 && z < 192) return 1;
+    if (Math.abs(x) < 64 && z > -128 && z < 350) return 1;
     return radius < 192 ? 2 : radius < 384 ? 4 : radius < 640 ? 8 : 16;
   }
   if (x > 700 && x < 890 && z < -2170 && z > -2250) return 2;

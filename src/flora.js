@@ -1,7 +1,7 @@
 import * as T from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { levelAt } from './terrain.js';
-import { seedRandom, noise } from './height.js';
+import { seedRandom, smooth, noise } from './height.js';
 
 // Branches are drawn once onto transparent cards. No photographic cutouts.
 function needles(pine, random) {
@@ -129,7 +129,9 @@ export function addFlora(scene, height, emei) {
   };
   const mask = (x, z) =>
     emei
-      ? (x > -67 && x < 49 && z > -97 && z < 47) || (Math.abs(x) < 15 && z > 35 && z < 158)
+      ? (x > -67 && x < 49 && z > -97 && z < 47) ||
+        (Math.abs(x) < 15 && z > 35 && z < 209) ||
+        (z >= 205 && z < 333 && Math.abs(x + 14 * smooth(214, 264, z) - 28 * smooth(264, 321, z)) < 14)
       : (x > 710 && x < 889 && z > -2245 && z < -2170) ||
         (x > -740 && x < 100 && z < -1900 && z > -3630);
   // Mountain forests give way to gravelly alpine tundra above the local tree line.
@@ -147,9 +149,9 @@ export function addFlora(scene, height, emei) {
     const cone = random() < (emei ? 0.69 : 0.88);
     const size = (emei ? 7 : 10) * (1 + random() * 0.97) * (r < 130 ? 0.72 : 1);
     const c = new T.Color().setHSL(
-      0.205 + random() * 0.12,
-      0.22 + random() * 0.27,
-      0.24 + random() * 0.165,
+      0.212 + random() * 0.069,
+      0.18 + random() * 0.17,
+      0.22 + random() * 0.12,
       T.SRGBColorSpace,
     );
     add(+!cone, x, levelAt(x, z, height, emei) - size * 0.16, z, size, size, size, c);
@@ -176,7 +178,7 @@ export function addFlora(scene, height, emei) {
     )
       continue;
     const stone = emei ? x > 41 || random() > 0.66 : y > 195 || random() > 0.17;
-    if (!stone && emei && x > 42) continue;
+    if (!stone && emei && (x > 42 || z > 135)) continue;
     const scale = (0.36 + random() ** 3 * 2.7) * (emei ? 1 : 1.27);
     const c = stone
       ? new T.Color().setHSL(

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { embossed } from './emeiRelief.js';
 
 export const TAU = 2 * Math.PI;
 export const sides = [-1, 1];
@@ -215,8 +216,8 @@ export function finishes(random) {
   const stone = surfaceTexture('paving', random);
   const mat = (name, color, metalness, roughness, map = null, bumpScale = 0.02) =>
     new THREE.MeshStandardMaterial({ name, color, metalness, roughness, map, bumpMap: map, bumpScale });
-  const gold = mat('金箔', 0xffc347, 0.75, 0.29, grain, 0.005);
-  const bright = mat('金线', 0xffdc77, 0.72, 0.23);
+  const gold = mat('金箔', 0xffc656, 0.74, 0.325, grain, 0.009);
+  const bright = mat('金线', 0xffdc86, 0.74, 0.273);
   const shaded = mat('赤金', 0xc78021, 0.69, 0.37);
   const brass = mat('黄铜', 0xb58035, 0.57, 0.38, grain);
   const copper = mat('红铜', 0x904b32, 0.56, 0.45);
@@ -271,6 +272,9 @@ export function finishes(random) {
     slate,
     paving,
     giltRoof,
+    cloudCarving: embossed('云纹錾刻', 'clouds', gold),
+    brocade: embossed('象背锦纹', 'saddle', gold),
+    frieze: embossed('经变浮雕', 'frieze', gold),
     silverRoof,
     bronzeRoof,
     plaque,

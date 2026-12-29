@@ -168,7 +168,7 @@ function plaza(g, m, railing, height) {
   flush('摄身崖观景台');
 }
 
-function avenue(g, m, railing) {
+function avenue(g, m, railing, obstacles, random) {
   const { at, box, sheet, flush } = g;
   // The 108 m approach is divided into ten flights. Each has a level section
   // and twelve 15 cm risers. The 18 m clear stair is flanked by two plinths.
@@ -185,13 +185,55 @@ function avenue(g, m, railing) {
       for (const s of sides) box(m.slate, s * 7.74, h - 0.038, stepZ, 0.245, 0.087, 0.449);
     }
     for (const s of sides) {
-      const px = s * 9.52;
-      box(m.slate, px, y + 0.21, z + 2.7, 2.96, 0.42, 2.68);
-      box(m.base, px, y + 0.54, z + 2.7, 2.71, 0.32, 2.37);
-      box(m.ivory, px, y + 0.77, z + 2.7, 2.92, 0.18, 2.65);
-      at(s * 10.25, y + 0.86, z + 2.7, (-s * TAU) / 4, () => elephant(g, m, true), 0.289);
       railing([s * 10.74, y, z], [s * 10.74, y, z + 5.4], 'stone', 2.85, true);
       railing([s * 10.74, y, z + 5.4], [s * 10.74, y - 1.8, z + 10.8], 'stone', 2.85, i < 9);
+    }
+  }
+  // Six pairs of marble elephants, each carrying an eight-spoke wheel.
+  for (const s of sides) {
+    const x = s * 9.52;
+    let previous;
+    for (let i = 0; i < 6; i++) {
+      const z = 39.6 + 19.5 * i,
+        y = walkwayHeight(x, z - 1.39);
+      const foot = walkwayHeight(x, z + 1.38) - 0.1;
+      box(m.slate, x, (foot + y + 0.45) / 2, z, 2.96, y + 0.45 - foot, 2.68);
+      box(m.base, x, y + 0.57, z, 2.71, 0.32, 2.37);
+      box(m.ivory, x, y + 0.79, z, 2.92, 0.18, 2.65);
+      at(s * 10.25, y + 0.88, z, (-s * TAU) / 4, () => elephant(g, m), 0.289);
+      obstacles.push([x - 1.53, z - 1.35, x + 1.53, z + 1.35, y + 4.74]);
+      const knot = y + 4.12;
+      if (previous) {
+        const rope = (t) => [
+          s * 9.394,
+          previous + (knot - previous) * t - 0.97 * sin(Math.PI * t),
+          z - 19.5 + 19.5 * t,
+        ];
+        g.tube(
+          m.brass,
+          Array.from({ length: 23 }, (_, k) => rope(k / 22)),
+          0.024,
+          5,
+        );
+        for (let j = 0; j < 68; j++) {
+          if (random() < 0.23) continue;
+          const [rx, h, d] = rope((j + 0.5) / 68),
+            drop = 0.26 + random() * 0.39,
+            lean = random() * 0.31 - 0.155;
+          const cloth = [m.ivory, m.brass, m.red, m.base][Math.floor(random() * 4)];
+          sheet(cloth, 1, 3, (u, v) => [
+            rx + s * 0.079 * sin(v * 5.18),
+            h - drop * (1 - v),
+            d + 0.242 * (0.5 - u) * s + lean * v,
+          ]);
+          sheet(cloth, 1, 3, (u, v) => [
+            rx + s * 0.079 * sin(v * 5.18),
+            h - drop * (1 - v),
+            d + 0.242 * (u - 0.5) * s + lean * v,
+          ]);
+        }
+      }
+      previous = knot;
     }
   }
   flush('朝拜大道');
@@ -262,13 +304,8 @@ export function buildLandmarks({ scene, height, random }) {
     [-52.35, -24, -31.65, 6, 22.12],
     [-48.95, 16.05, -35.05, 29.95, 18.8],
   ];
-  for (let i = 0; i < 10; i++)
-    for (const s of sides) {
-      const z = 38.7 + i * 10.8;
-      obstacles.push([s * 9.52 - 1.51, z - 1.34, s * 9.52 + 1.51, z + 1.34, 3.62 - i * 1.8]);
-    }
   plaza(g, m, railing, height);
-  avenue(g, m, railing);
+  avenue(g, m, railing, obstacles, random);
   statue(g, m);
   temples(g, m);
   votiveLamps(g, m, obstacles);
@@ -326,7 +363,7 @@ export function buildLandmarks({ scene, height, random }) {
     {
       id: 'pilgrimage',
       name: '朝拜大道',
-      desc: '沿十段石阶上行，两侧各有十尊石象。',
+      desc: '沿十段石阶上行，六对白象背负金色法轮。',
       eye: [-3, -14.4, 138],
       target: [0, 13, 14],
     },
@@ -334,8 +371,8 @@ export function buildLandmarks({ scene, height, random }) {
       id: 'lotus',
       name: '莲台',
       desc: '从莲座上方看普贤像的冠饰、如意和层叠的衣褶。',
-      eye: [-21, 30.4, 33],
-      target: [0, 31.5, 0],
+      eye: [-8.5, 29.6, 23.8],
+      target: [0, 30.7, 1.9],
     },
     {
       id: 'terrace',

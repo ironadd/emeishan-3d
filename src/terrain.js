@@ -75,7 +75,16 @@ function rockMaterial(stone, emei, season, shade, lightMask) {
       vec3 bedrock=mix(vec3(.029,.027,.026),vec3(.27,.242,.203),smoothstep(.23,.95,value*.89+.22*bluff.r));
       vec3 needles=mix(vec3(.016,.043,.025),vec3(.11,.16,.062),smoothstep(.16,.83,abrasion));
       vec3 grass=mix(vec3(.036,.060,.017),vec3(.21,.20,.070),smoothstep(.18,.79,abrasion));
-      vec3 base;
+      // Erosion grooves follow the direction of steepest descent. Sample the
+       // texture from both vertical planes to avoid stretched walls.
+       vec2 tilt=vec2(.13*sin(p.y*.017),.05*sin(p.y*.022));
+       vec2 bands=vec2(.016,.0027);
+       float grooves=mix(texture2D(uStone,vec2(p.x,p.y)*bands+tilt).r,
+            texture2D(uStone,vec2(p.z,p.y)*bands+tilt).r,abs(n.x));
+       float rill=smoothstep(.19,.69,grooves*.8+soil.b*.2);
+       float shade=clamp(1.+(rill-.5)*(.15+.62*steep),.48,1.32);
+       bedrock*=shade;
+       vec3 base;
       ${
         emei
           ? `

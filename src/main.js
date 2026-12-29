@@ -1,7 +1,7 @@
 import * as T from 'three';
 import { createHeight, seedRandom } from './height.js';
 import { buildTerrain } from './terrain.js';
-import { buildLandmarks } from './landmarks.js';
+import { buildLandmarks } from './approach.js';
 import { createSky } from './sky.js';
 import { addFlora } from './flora.js';
 import { explore } from './explore.js';
@@ -15,7 +15,7 @@ function lighting(scene, renderer, skyColor, sunDir) {
   const hemi = new T.HemisphereLight(0xcae4fc, 0x746d61, 1.35);
   const fill = new T.DirectionalLight(0xa3c6ec, 0.5);
   fill.position.set(-0.43, 0.63, -0.87);
-  const shadowExtent = isEmei ? 172 : 230;
+  const shadowExtent = isEmei ? 213 : 230;
   sun.castShadow = true;
   Object.assign(sun.shadow.camera, {
     left: -shadowExtent,
@@ -69,7 +69,7 @@ function lighting(scene, renderer, skyColor, sunDir) {
         ? [-0.95, 0.14, 0.26]
         : [0.98, 0.101, 0.15];
     sunDir.set(x, y, z).normalize();
-    if (isEmei) sun.target.position.set(0, 12, 13);
+    if (isEmei) sun.target.position.set(0, 12, 69);
     else if (water) sun.target.position.set(-440, -46, -3130);
     else sun.target.position.set(775, 425, -2206);
     sun.position.copy(sun.target.position).addScaledVector(sunDir, 1280);

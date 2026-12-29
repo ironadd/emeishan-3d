@@ -1,37 +1,42 @@
 # 峨眉山 · 金顶 ｜ Mount Emei
 
-[进入网页版](https://ironadd.github.io/emeishan-3d/)　·　[下载 Blender 工程与 GLB](https://github.com/ironadd/emeishan-3d/releases/latest/download/emeishan-3d-models.zip)　·　[发行记录](https://github.com/ironadd/emeishan-3d/releases)　·　[同系列 · 长白山天池](https://github.com/ironadd/changbaishan-3d)
+[进入网页版](https://ironadd.github.io/emeishan-3d/)　·　[下载 Blender 工程与 GLB](https://github.com/ironadd/emeishan-3d/releases/latest/download/emeishan-3d-models.zip)　·　[发行记录](https://github.com/ironadd/emeishan-3d/releases)
 
-从石象之间走上朝拜大道，绕过十方普贤像，在华藏寺前看金瓦、檐角和斗拱，最后沿石栏到摄身崖望云海。徒步路线约 268 米。
+穿过山林和「华藏世界」牌坊，从六对白象之间登上朝拜大道。绕十方普贤像一周，走到华藏寺金殿檐下，再到摄身崖边看云海。
 
-[![峨眉山 · 金顶 · Blender Cycles 实渲](docs/preview.jpg)](https://ironadd.github.io/emeishan-3d/)
+[![峨眉山 · 金顶 ｜ Mount Emei 实际模型渲染](docs/preview.jpg)](https://ironadd.github.io/emeishan-3d/)
 
-*上图为下载工程的静帧。浏览器使用 Three.js 实时渲染，有独立的云层、水汽与光照效果。*
+*预览由 Blender Cycles 渲染。网页版使用 Three.js，实时光照、云层及动态效果与静帧有所不同。*
 
-## 六个取景点
+## 取景点与游览路线
 
-[金顶](https://ironadd.github.io/emeishan-3d/#jinding)　·　[十方普贤](https://ironadd.github.io/emeishan-3d/#puxian)　·　[华藏寺金殿](https://ironadd.github.io/emeishan-3d/#huazang)　·　[朝拜大道](https://ironadd.github.io/emeishan-3d/#pilgrimage)　·　[莲台](https://ironadd.github.io/emeishan-3d/#lotus)　·　[摄身崖](https://ironadd.github.io/emeishan-3d/#terrace)
+[金顶](https://ironadd.github.io/emeishan-3d/#jinding)　·　[林间登阶](https://ironadd.github.io/emeishan-3d/#forest)　·　[华藏世界](https://ironadd.github.io/emeishan-3d/#gate)　·　[朝拜大道](https://ironadd.github.io/emeishan-3d/#pilgrimage)　·　[十方普贤](https://ironadd.github.io/emeishan-3d/#puxian)　·　[莲台](https://ironadd.github.io/emeishan-3d/#lotus)　·　[华藏寺金殿](https://ironadd.github.io/emeishan-3d/#huazang)　·　[摄身崖](https://ironadd.github.io/emeishan-3d/#terrace)
 
-- 拖动旋转，滚轮或双指缩放。用左右方向键切换机位，按 `H` 隐藏或恢复界面。
-- 选择「巡游」依次飞往各景点，拖动可中断。复制当前地址可分享机位。
-- 选择「徒步」沿固定路线前进。按住 `W` 或 `S` 前后走，`Shift` 加速，拖动环顾，`Esc` 退出。手机可长按屏幕上的箭头。
-- 右上角可切换日出、晴昼和晚霞，调整云量，开关山地积雪。浏览器需支持 WebGL 2。设备较慢时可关闭高清画质和动态效果。
+「林间登阶至摄身崖」约 457 米。「朝拜大道至金殿」约 210 米，适合近距离看金像和寺院。 距离按模型里的路径计算，和景区实际里程有差异。
 
-## 地貌与模型
+- 在支持 WebGL 2 的浏览器里拖动旋转，滚轮或双指缩放。按左右方向键切换机位，按 `H` 隐藏或恢复界面。可复制地址分享当前机位。
+- 「巡游」会依次飞往不同景点，拖动即可中断。可切换日出、晴昼和晚霞，调整云量和积雪。
+- 「徒步」沿预设路线移动，可选「自动前行」，也可拖动高度曲线跳到途中。用 `W` 或 `S` 前后走，`Shift` 加速，拖动环顾，`Esc` 退出。手机可长按方向按钮。
 
-在线场景覆盖约 36.9 × 36.9 千米。以 [Copernicus DEM GLO-30](https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM) 约 30 米间距的数字表面模型为基础，投影到局部平面。地表网格在近景加密，岩石、植被与阴影由程序生成。数据按 24 米间距重采样，近景细分只用于表现细节，原始测量精度没有提高。
+## 地标与参考
 
-金像按约 48 米总高塑造，朝拜大道按约 108 米长、18 米宽布置，两侧各十尊石象。金像五官和冠饰、寺庙格局、石阶、平台、崖壁和林木均为近似重建。
+金像按约 48 米总高塑造。三层头像按四、四、二分布，中层错开。近看可以辨认镂空宝冠、垂饰、胸前如意和座下莲瓣。绕到另一面可以看背面的坐姿和衣纹。象身垂毯、象牙、底座浮雕和灯龛均由程序生成。
 
-金像和朝拜大道的尺度参考[新华社关于金顶落成的报道](https://news.sina.cn/sa/2006-05-23/detail-ikkntiam7104063.d.html)。造型参考[普贤像](https://commons.wikimedia.org/wiki/File:Puxian.jpg)和[华藏寺建筑](https://commons.wikimedia.org/wiki/File:峨眉山金顶之华藏寺与金顶大殿.jpg)的公开照片。场景未使用这些照片作为贴图。
+<a href="docs/puxian.jpg"><img width="36%" src="docs/puxian.jpg" alt="十方普贤像全身正面"></a> <a href="docs/crown.jpg"><img width="61%" src="docs/crown.jpg" alt="宝冠、璎珞及如意的近景"></a>
 
-本项目由 AI 辅助编程与建模。取景点海拔为场景估算值，仅供视觉游览和创作。请勿用于导航、测绘或边界认定。
+金像及朝拜大道尺度参考[新华社报道](https://news.sina.cn/sa/2006-05-23/detail-ikkntiam7104063.d.html)。分层造型和构图对照了[金像正面](https://commons.wikimedia.org/wiki/File:Massive_golden_buddha_on_the_sumit_of_Eimei_Shan.jpg)、[背面](https://commons.wikimedia.org/wiki/File:Samanta_Bhadra_in_Mount_Er_Mei.JPG)、[普贤近景](https://commons.wikimedia.org/wiki/File:Bodhisattva_Samantabhadra_-_Mount_Emei_-_China.jpg)、[朝拜大道实景](https://www.sohu.com/a/431814289_355516)与[华藏寺建筑](https://commons.wikimedia.org/wiki/File:峨眉山金顶之华藏寺与金顶大殿.jpg)。五官、法器、殿宇及林间石阶均为近似重建。
+
+在线场景覆盖约 36.9 × 36.9 千米，以 [Copernicus DEM GLO-30](https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM) 约 30 米间距的数字表面模型为基础，投影至局部平面，重采样至 24 米间距。近景细分和程序纹理增加了视觉细节，原始测量精度没有提高。
+
+本项目由 AI 辅助编程与建模。实景照片仅用于目视参考，未打包或用作贴图。取景点海拔为场景估算值，仅供视觉游览与创作，请勿用于导航、测绘或边界认定。
 
 ## 下载与编辑
 
-解压发行包，直接用 Blender 5.3 打开 `emeishan-3d.blend`，按数字键盘 0 进入相机视图，F12 渲染。也可将 `emeishan-3d.glb` 导入兼容 glTF 2.0 的软件，内含六个预设相机。每个单位代表一米，GLB 中 +X 朝东、+Y 朝上、−Z 朝北，原点高程取 3,077 米。
+解压发行包，用 Blender 5.3 打开 `emeishan-3d.blend`，按数字键盘 0 进入相机视图，按 F12 渲染。贴图已内嵌。也可单独导入 `emeishan-3d.glb`，内含 8 个预设相机，约 141.5 万个三角面。GLB 中 +X 朝东、+Y 朝上、−Z 朝北，每单位为一米，原点高程取 3,077 米。
 
-GLB 导出中心约 2.05 千米见方的近景及标准材质，约 74.4 万个三角面。Blender 工程另配灯光、天空与远景山体。下载模型为静态版，动态天气、粒子与交互逻辑保留在网页版中。
+GLB 包含近景与标准材质。Blender 另配灯光、天空与远景山体。下载模型为静态版本，动态天气、粒子与交互逻辑保留在网页版中。
+
+同系列还有 [长白山](https://github.com/ironadd/changbaishan-3d)　·　[华山](https://github.com/ironadd/huashan-3d)　·　[黄山](https://github.com/ironadd/huangshan-3d)
 
 ## 本地运行与重新生成
 

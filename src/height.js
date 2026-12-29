@@ -65,6 +65,18 @@ export function createHeight(buffer) {
     if (outside < 80) h += (-0.08 - h) * (1 - smooth(0, x > 42 ? 11 : 75, outside));
     if (z >= 36 && pathDist < 42)
       h += (-0.2 - Math.min(apron, 108) / 6 - h) * (1 - smooth(0, 42, pathDist));
+    if (z > 144 && z < 390) {
+      const bend = -14 * smooth(214, 264, z) + 28 * smooth(264, 321, z);
+      const y =
+        -18 -
+        Math.min(17, Math.max(0, z - 156)) * 0.365 -
+        Math.min(19, Math.max(0, z - 185)) * 0.343 -
+        Math.min(37, Math.max(0, z - 218)) * 0.331 -
+        Math.min(40, Math.max(0, z - 269)) * 0.266;
+      const w = 14 - 4 * smooth(206, 218, z);
+      const u = Math.max(0, Math.abs(x - bend) - w);
+      h += (y - 0.22 - h) * (1 - smooth(0, 54, u)) * (1 - smooth(320, 390, z));
+    }
     return h;
   }
   return { height, raw };

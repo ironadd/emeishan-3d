@@ -179,7 +179,35 @@ function bays(g, m, style, label, w, d, y, h, frontCount, sideCount, detailed, u
         const py = bottom + wh * 0.16;
         box(column, mid + (sign * ww) / 4, py, z + 0.1, ww * 0.48, wh * 0.29, 0.12);
         box(metal, mid + (sign * ww) / 4, py, z + 0.18, ww * 0.4, wh * 0.21, 0.045);
+        if (detailed) {
+          panel(m.brocade, mid + (sign * ww) / 4, py, z + 0.209, ww * 0.35, wh * 0.178);
+          if (side === 0 && frontDoor) {
+            box(m.shaded, mid + sign * 0.38, bottom + 1.59, z + 0.22, 0.186, 0.51, 0.087);
+            const circle = Array.from({ length: 14 }, (_, j) => [
+              mid + sign * 0.378 + 0.126 * Math.cos((TAU * j) / 13),
+              bottom + 1.538 + 0.154 * Math.sin((TAU * j) / 13),
+              z + 0.317,
+            ]);
+            g.tube(m.bright, circle, 0.034, 6);
+          }
+        }
         if (frontDoor) oval(trim, mid + sign * 0.16, bottom + 1.65, z + 0.2, 0.092, 0.11, 0.08);
+      }
+      if (detailed && side !== 2) {
+        for (const f of [0.52, 0.805])
+          for (let k = 0; k < 5; k++) {
+            const cx = mid + (ww * (k - 2)) / 5,
+              span = ww / 5,
+              dy = wh * 0.197;
+            const pts = [
+              [cx - span * 0.5, bottom + f * wh, z + 0.139],
+              [cx, bottom + f * wh + dy * 0.5, z + 0.139],
+              [cx + span * 0.5, bottom + f * wh, z + 0.139],
+              [cx, bottom + f * wh - dy * 0.5, z + 0.139],
+              [cx - span * 0.5, bottom + f * wh, z + 0.139],
+            ];
+            g.tube(m.brass, pts, 0.035, 4);
+          }
       }
       const bars = detailed ? 10 : 4;
       for (let j = 1; j < bars; j++) {
